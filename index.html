@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bob's Kidney and Potassium Dashboard</title>
+<style>
+  :root { --ink:#111; --muted:#333; --line:#555; --bg:#fff; --soft:#f1f4f8; --link:#0b3d91;
+          --ok-bg:#e3f4e6; --ok:#145c23; --warn-bg:#fff4d6; --warn:#6b4a00; --bad-bg:#fbe3e3; --bad:#8a1212; --info-bg:#e6eefb; --info:#0b3d91; }
+  * { box-sizing: border-box; }
+  html { font-size: 21px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height:1.55; }
+  main { max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 2rem; line-height:1.2; margin: 0 0 .4rem; }
+  .subtitle { font-size: 1.2rem; color: var(--muted); margin: 0 0 .4rem; }
+  .meta { color: var(--muted); margin: 0 0 1rem; }
+  h2 { font-size: 1.5rem; line-height:1.25; margin: 0 0 .5rem; border-bottom: 3px solid var(--ink); padding-bottom:.25rem; }
+  h3 { font-size: 1.2rem; margin: 0 0 .3rem; }
+  section { margin: 2.2rem 0; }
+  .caption { color: var(--muted); margin-top:0; }
+  nav ul { list-style:none; padding:.8rem 1rem; margin:0; background:var(--soft); border-radius:.5rem; }
+  nav li { margin:.25rem 0; }
+  a { color: var(--link); text-decoration: underline; }
+  a:focus, button:focus, input:focus, select:focus { outline: 4px solid #f0a500; outline-offset: 2px; }
+  .callout { border-left: 8px solid; border-radius:.4rem; padding:.8rem 1rem; margin:1rem 0; }
+  .callout p { margin:.3rem 0; }
+  .info { background:var(--info-bg); border-color:var(--info); }
+  .warnbox { background:var(--warn-bg); border-color:var(--warn); }
+  table { width:100%; border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 2px solid var(--line); padding:.55rem .6rem; text-align:left; vertical-align: top; }
+  th { background: var(--soft); }
+  .warntext { font-weight: 700; }
+  ul.big li { margin: .45rem 0; }
+  .foods { display:block; }
+  .food { border: 2px solid var(--line); border-radius:.5rem; padding:.6rem .9rem; margin: .8rem 0; }
+  .food.low h3 { color: var(--ok); }
+  .food.mod h3 { color: var(--warn); }
+  .food.high h3 { color: var(--bad); }
+  .form-row { margin: 1rem 0; }
+  label { display:block; font-weight:700; margin-bottom:.3rem; }
+  select, input[type=number] { font-size: 1.1rem; padding:.6rem; width:100%; max-width: 28rem; border: 3px solid var(--ink); border-radius:.4rem; background:#fff; color:var(--ink); min-height: 3rem; }
+  #result { margin-top: 1rem; }
+  .verdict { border: 3px solid; border-radius:.5rem; padding:.9rem 1rem; }
+  .verdict .status { display:inline-block; font-weight:800; font-size:1.2rem; padding:.15rem .7rem; border-radius: .4rem; border: 2px solid currentColor; margin-bottom:.4rem; }
+  .verdict .num { font-size: 1.6rem; font-weight: 800; }
+  .success { background:var(--ok-bg); border-color:var(--ok); color:var(--ok); }
+  .warning { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
+  .danger { background:var(--bad-bg); border-color:var(--bad); color:var(--bad); }
+  .verdict p { color: var(--ink); margin:.3rem 0 0; }
+  .links { list-style:none; padding:0; }
+  .links li { border: 2px solid var(--line); border-radius:.5rem; padding:.7rem .9rem; margin:.7rem 0; }
+  .links .site { display:block; color: var(--muted); }
+  footer { margin-top: 3rem; border-top: 2px solid var(--line); padding-top: 1rem; color: var(--muted); }
+  @media (max-width: 640px) {
+    html { font-size: 20px; }
+    /* Stack table rows as cards on phones */
+    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; width:100%; }
+    table.stack thead { display:none; }
+    table.stack tr { border: 2px solid var(--line); border-radius:.4rem; margin: 0 0 .9rem; }
+    table.stack td { border: none; border-bottom: 1px solid #bbb; }
+    table.stack td:last-child { border-bottom:none; }
+    table.stack td::before { content: attr(data-label); display:block; font-weight:800; font-size:.9rem; color: var(--muted); }
+    table.stack td:first-child { background: var(--soft); font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Bob's Kidney and Potassium Dashboard</h1>
+    <p class="subtitle">A simple place to understand and track kidney and potassium lab results.</p>
+    <p class="meta">For Bob · Focus: kidneys and potassium</p>
+  </header>
+
+  <nav aria-label="Sections on this page">
+    <ul>
+      <li><a href="#stand">Where things stand</a></li>
+      <li><a href="#check">Check a lab result</a></li>
+      <li><a href="#ranges">Lab tests and usual ranges</a></li>
+      <li><a href="#foods">Potassium food guide</a></li>
+      <li><a href="#eating">Eating well with diabetes</a></li>
+      <li><a href="#lifestyle">Daily habits</a></li>
+      <li><a href="#habits">Kidney-friendly habits</a></li>
+      <li><a href="#questions">Questions to ask your doctor</a></li>
+      <li><a href="#sources">Trusted websites</a></li>
+    </ul>
+  </nav>
+
+  <section id="stand">
+    <h2>Where things stand</h2>
+    <div class="callout info">
+      <p><strong>No lab results yet.</strong></p>
+      <p>This page explains the usual ranges and gives general advice. It does not have any of your lab values, dates or medicines yet, so nothing here is a personal reading. You can check a result from your lab report below. To keep results on this page, ask Kory to add new results with their dates and they can be added here.</p>
+    </div>
+    <p>Once there are dated results, this page can show each test with a color status (in range, watch, or high) and a chart of how it changes over time.</p>
+  </section>
+
+  <section id="check">
+    <h2>Check a lab result</h2>
+    <p class="caption">Type a number from a lab report to see how it compares with the usual range. This check is not saved when you leave the page.</p>
+    <div class="form-row">
+      <label for="test">Which test?</label>
+      <select id="test"></select>
+    </div>
+    <div class="form-row">
+      <label for="value" id="value-label">Result</label>
+      <input id="value" type="number" inputmode="decimal" step="any" min="0" placeholder="Type the number from the report">
+    </div>
+    <p id="usual"></p>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="ranges">
+    <h2>Lab tests to track, and their usual ranges</h2>
+    <p class="caption">Usual ranges are general guides. Every lab prints its own range on the report, and your doctor may set different targets for you.</p>
+    <table class="stack">
+      <thead><tr><th>Test</th><th>What it tells you</th><th>Usual range</th></tr></thead>
+      <tbody id="ranges-body"></tbody>
+    </table>
+  </section>
+
+  <section id="foods">
+    <h2>Potassium-aware food guide</h2>
+    <p class="caption">General food groups. How much potassium is right for you depends on your kidney function and medicines, so follow your doctor's or dietitian's advice.</p>
+    <div class="foods">
+      <div class="food low">
+        <h3>Lower in potassium</h3>
+        <ul class="big">
+          <li>Apples, berries, grapes, pineapple</li>
+          <li>Cabbage, green beans, cauliflower</li>
+          <li>White rice, white bread, plain pasta</li>
+          <li>Carrots, cucumber, bell peppers</li>
+          <li>Egg whites</li>
+        </ul>
+      </div>
+      <div class="food mod">
+        <h3>Moderate in potassium</h3>
+        <ul class="big">
+          <li>Peaches, pears, plums, watermelon</li>
+          <li>Broccoli, corn, peas, zucchini</li>
+          <li>Chicken, turkey, fish (small portions)</li>
+          <li>Whole-grain bread (check the label)</li>
+        </ul>
+      </div>
+      <div class="food high">
+        <h3>Higher in potassium</h3>
+        <ul class="big">
+          <li>Bananas, oranges, cantaloupe, dried fruit</li>
+          <li>Potatoes, sweet potatoes, tomatoes and tomato sauce</li>
+          <li>Spinach and other leafy greens, avocado</li>
+          <li>Beans, lentils, nuts and seeds</li>
+          <li>Milk and yogurt</li>
+          <li>Salt substitutes (often made with potassium)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="eating">
+    <h2>Eating well with diabetes (ADA 2026–2027 guidance)</h2>
+    <p class="caption">From the American Diabetes Association Standards of Care, as summarized in Kory's notes. These are general guidelines, not a plan made just for you.</p>
+    <ul class="big">
+      <li>Choose mostly fresh, minimally processed foods. Cut back on ultra-processed foods, refined grains, and added sugars, especially sugary drinks.</li>
+      <li>Build meals around non-starchy vegetables, such as broccoli, peppers and cauliflower, and high-fiber foods.</li>
+      <li>At 80, make sure you get enough nutrients and protein, so you do not become undernourished or lose muscle.</li>
+      <li>Meals should fit your food preferences and budget.</li>
+    </ul>
+    <table class="stack">
+      <thead><tr><th>Eating pattern</th><th>Main foods</th><th>Benefits and cautions</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Eating pattern">Mediterranean-style</td><td data-label="Main foods">Olive oil, non-starchy vegetables, beans, nuts, whole grains, fish; little red meat or sweets</td><td data-label="Benefits and cautions">Improves A1C, lowers triglycerides, and lowers the risk of heart attack and stroke</td></tr>
+        <tr><td data-label="Eating pattern">Low-carb or very low-carb</td><td data-label="Main foods">Non-starchy vegetables, protein, healthy fats; less starch and sugar</td><td data-label="Benefits and cautions" class="warntext">Lowers A1C, triglycerides and blood pressure. Generally not recommended for people with kidney disease</td></tr>
+        <tr><td data-label="Eating pattern">DASH (for blood pressure)</td><td data-label="Main foods">Vegetables, fruits, whole grains, low-fat dairy, poultry, fish, nuts; less salt and saturated fat</td><td data-label="Benefits and cautions">Helps with weight and lowers high blood pressure and blood sugar</td></tr>
+        <tr><td data-label="Eating pattern">Plant-based (vegetarian or vegan)</td><td data-label="Main foods">Beans, whole grains, vegetables, fruits, nuts, seeds; no meat</td><td data-label="Benefits and cautions">Helps with weight, lowers LDL cholesterol, and improves A1C</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warnbox">
+      <p><strong>Potassium matters here.</strong></p>
+      <p>Several of these patterns rely on beans, nuts, dairy, fruits and leafy greens, which are higher in potassium (see the food guide above). The ADA notes that targets for potassium, protein, sodium and carbohydrates depend on your medicines and whether you have kidney or heart problems. A registered dietitian can fit a plan to your kidneys and potassium.</p>
+    </div>
+  </section>
+
+  <section id="lifestyle">
+    <h2>Daily habits from the ADA guidelines</h2>
+    <table class="stack">
+      <thead><tr><th>Habit</th><th>ADA recommendation</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Habit">Movement</td><td data-label="ADA recommendation">At least 150 minutes a week of moderate activity, spread over 3 or more days, with no more than 2 days off in a row</td></tr>
+        <tr><td data-label="Habit">Strength</td><td data-label="ADA recommendation">Strength (resistance) exercises 2 to 3 times a week to keep muscle</td></tr>
+        <tr><td data-label="Habit">Sitting</td><td data-label="ADA recommendation">Get up and move briefly about every 30 minutes</td></tr>
+        <tr><td data-label="Habit">Sleep</td><td data-label="ADA recommendation">7 to 9 hours of regular sleep each night</td></tr>
+        <tr><td data-label="Habit">Weight</td><td data-label="ADA recommendation">If weight loss is a goal, an early goal of 5% to 7% of body weight; skip over-the-counter weight-loss supplements</td></tr>
+        <tr><td data-label="Habit">Mood</td><td data-label="ADA recommendation">Regular check-ins for worry about diabetes, anxiety and low mood; help early is encouraged</td></tr>
+        <tr><td data-label="Habit">Glucose monitor (CGM)</td><td data-label="ADA recommendation">A wearable sensor can show how meals, portions and walks after meals affect blood sugar</td></tr>
+      </tbody>
+    </table>
+    <p>The 2026–2027 guidelines put more focus on protecting the heart, kidneys and liver than older advice did, and they favor flexible eating plans over strict rules.</p>
+  </section>
+
+  <section id="habits">
+    <h2>Kidney-friendly habits with diabetes</h2>
+    <ul class="big">
+      <li>Keep blood sugar in the range your doctor sets; high blood sugar over time can harm the kidneys.</li>
+      <li>Keep blood pressure controlled; high blood pressure is a main cause of kidney damage.</li>
+      <li>Ask your doctor to check kidney function (eGFR) and urine albumin (ACR) regularly, usually at least once a year for people with diabetes.</li>
+      <li>Ask before taking ibuprofen, naproxen or other NSAID pain relievers, which can strain the kidneys.</li>
+      <li>Tell your doctor and pharmacist about every medicine and supplement, because some can raise potassium.</li>
+      <li>Drink water as your doctor advises, and limit added salt.</li>
+      <li>Ask whether a kidney-friendly eating plan or a diabetes educator would help.</li>
+    </ul>
+  </section>
+
+  <section id="questions">
+    <h2>Questions to ask your doctor</h2>
+    <ul class="big">
+      <li>What are my latest eGFR, creatinine, urine albumin and potassium numbers, and what is my trend?</li>
+      <li>What potassium range is right for me?</li>
+      <li>Do I need to limit any high-potassium foods?</li>
+      <li>Could any of my medicines affect my potassium or kidneys?</li>
+      <li>What A1C and blood pressure targets are right for me at my age?</li>
+      <li>When should I have my next kidney and potassium tests?</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>Trusted diabetes websites</h2>
+    <ul class="links">
+      <li><a href="https://diabetes.org/">American Diabetes Association: everyday wellness, eating tips and research</a><span class="site">diabetes.org</span></li>
+      <li><a href="https://www.niddk.nih.gov/">NIDDK: ad-free, science-backed diabetes basics</a><span class="site">niddk.nih.gov</span></li>
+      <li><a href="https://www.cdc.gov/diabetes/">CDC Diabetes: prevention and daily living</a><span class="site">cdc.gov</span></li>
+      <li><a href="https://medlineplus.gov/diabetes.html">MedlinePlus: plain-language diabetes information from the NIH</a><span class="site">medlineplus.gov</span></li>
+      <li><a href="https://diabetesjournals.org/">ADA Professional Journals: peer-reviewed research</a><span class="site">diabetesjournals.org</span></li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/">PubMed: search for scientific studies</a><span class="site">pubmed.ncbi.nlm.nih.gov</span></li>
+    </ul>
+    <p>For kidney and potassium information, NIDDK also runs kidney pages at <a href="https://www.niddk.nih.gov/health-information/kidney-disease">niddk.nih.gov/health-information/kidney-disease</a>.</p>
+  </section>
+
+  <footer>
+    <p>This page is for information only and is not medical advice. Always check results, food choices and medicines with your doctor. Made on Dec 16, 2026.</p>
+  </footer>
+</main>
+
+<script>
+// Same tests, ranges and thresholds as the original dashboard's judge function.
+var TESTS = [
+  { key: "potassium", label: "Potassium (blood)", unit: "mEq/L", meaning: "A mineral that helps nerves, muscles and the heart work. Kidneys keep it in balance.", range: "About 3.5 to 5.0 (some labs use 5.1 or 5.2)" },
+  { key: "egfr", label: "eGFR (kidney filtering rate)", unit: "mL/min/1.73 m\u00B2", meaning: "An estimate of how well the kidneys filter blood. Higher is better.", range: "90 or more is normal; 60 to 89 is mildly lower; under 60 for 3 months or more can mean kidney disease" },
+  { key: "creatinine", label: "Creatinine (blood)", unit: "mg/dL", meaning: "A waste product the kidneys clear. It is used to work out eGFR.", range: "About 0.7 to 1.3 for men; each lab prints its own range" },
+  { key: "acr", label: "Urine albumin (ACR)", unit: "mg/g", meaning: "Checks for a protein called albumin leaking into the urine, an early sign of kidney damage.", range: "Under 30 is normal; 30 to 300 is moderately raised; over 300 is severely raised" },
+  { key: "a1c", label: "A1C (blood sugar average)", unit: "%", meaning: "Average blood sugar over about 3 months.", range: "Under 5.7 is normal; 5.7 to 6.4 is prediabetes; 6.5 or more is diabetes. Many older adults with diabetes aim for under 7.5 to 8, as their doctor decides" },
+  { key: "glucose", label: "Fasting blood sugar", unit: "mg/dL", meaning: "Blood sugar after not eating for at least 8 hours.", range: "70 to 99 is normal; 100 to 125 is prediabetes; 126 or more is diabetes" }
+];
+
+function judge(key, v) {
+  switch (key) {
+    case "potassium":
+      if (v < 3.5) return { label: "Low", tone: "warning", note: "Below the usual range of 3.5 to 5.0." };
+      if (v <= 5.0) return { label: "In range", tone: "success", note: "Inside the usual range of 3.5 to 5.0." };
+      if (v < 6.0) return { label: "High", tone: "warning", note: "Above the usual range of 3.5 to 5.0. Tell your doctor." };
+      return { label: "Very high", tone: "danger", note: "Well above the usual range. Contact your doctor promptly." };
+    case "egfr":
+      if (v >= 90) return { label: "Normal", tone: "success", note: "90 or more is normal kidney filtering." };
+      if (v >= 60) return { label: "Mildly lower", tone: "warning", note: "60 to 89 is mildly lower than normal." };
+      if (v >= 45) return { label: "Mild to moderate loss", tone: "warning", note: "45 to 59 is a mild to moderate drop in kidney filtering." };
+      if (v >= 30) return { label: "Moderate to severe loss", tone: "danger", note: "30 to 44 is a moderate to severe drop in kidney filtering." };
+      if (v >= 15) return { label: "Severe loss", tone: "danger", note: "15 to 29 is a severe drop in kidney filtering." };
+      return { label: "Kidney failure range", tone: "danger", note: "Under 15 is the kidney failure range." };
+    case "creatinine":
+      if (v < 0.7) return { label: "Low", tone: "warning", note: "Below the usual range for men, about 0.7 to 1.3." };
+      if (v <= 1.3) return { label: "In range", tone: "success", note: "Inside the usual range for men, about 0.7 to 1.3." };
+      return { label: "High", tone: "warning", note: "Above the usual range for men, about 0.7 to 1.3. Higher creatinine can mean the kidneys are clearing less." };
+    case "acr":
+      if (v < 30) return { label: "Normal", tone: "success", note: "Under 30 mg/g is normal." };
+      if (v <= 300) return { label: "Moderately raised", tone: "warning", note: "30 to 300 mg/g is moderately raised albumin in the urine." };
+      return { label: "Severely raised", tone: "danger", note: "Over 300 mg/g is severely raised albumin in the urine." };
+    case "a1c":
+      if (v < 5.7) return { label: "Normal", tone: "success", note: "Under 5.7% is the normal range." };
+      if (v < 6.5) return { label: "Prediabetes range", tone: "warning", note: "5.7% to 6.4% is the prediabetes range." };
+      if (v < 8) return { label: "Diabetes range", tone: "warning", note: "6.5% or more is the diabetes range. For older adults the target is set by the doctor, often under 7.5% to 8%." };
+      return { label: "Above typical older-adult target", tone: "danger", note: "8% or higher is above the target often used for older adults. Ask your doctor." };
+    case "glucose":
+      if (v < 70) return { label: "Low", tone: "danger", note: "Under 70 mg/dL is low blood sugar." };
+      if (v <= 99) return { label: "Normal", tone: "success", note: "70 to 99 mg/dL is normal fasting blood sugar." };
+      if (v <= 125) return { label: "Prediabetes range", tone: "warning", note: "100 to 125 mg/dL is the prediabetes range for fasting blood sugar." };
+      return { label: "Diabetes range", tone: "warning", note: "126 mg/dL or more is the diabetes range for fasting blood sugar." };
+  }
+  return null;
+}
+
+(function () {
+  var sel = document.getElementById("test");
+  var input = document.getElementById("value");
+  var vlabel = document.getElementById("value-label");
+  var usual = document.getElementById("usual");
+  var out = document.getElementById("result");
+  var body = document.getElementById("ranges-body");
+
+  TESTS.forEach(function (t) {
+    var o = document.createElement("option");
+    o.value = t.key; o.textContent = t.label;
+    sel.appendChild(o);
+    var tr = document.createElement("tr");
+    [[t.label + " (" + t.unit + ")", "Test"], [t.meaning, "What it tells you"], [t.range, "Usual range"]].forEach(function (c) {
+      var td = document.createElement("td");
+      td.textContent = c[0]; td.setAttribute("data-label", c[1]);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  sel.value = "potassium";
+
+  function current() {
+    for (var i = 0; i < TESTS.length; i++) if (TESTS[i].key === sel.value) return TESTS[i];
+    return TESTS[0];
+  }
+  function update() {
+    var t = current();
+    vlabel.textContent = "Result (" + t.unit + ")";
+    usual.textContent = "Usual range for " + t.label + ": " + t.range + ".";
+    out.innerHTML = "";
+    var raw = input.value;
+    var num = parseFloat(raw);
+    if (raw.trim() === "" || isNaN(num) || num < 0) return;
+    var v = judge(t.key, num);
+    if (!v) return;
+    var box = document.createElement("div");
+    box.className = "verdict " + v.tone;
+    var s = document.createElement("span"); s.className = "status"; s.textContent = v.label;
+    var n = document.createElement("p");
+    var b = document.createElement("span"); b.className = "num"; b.textContent = String(num) + " " + t.unit;
+    n.appendChild(b); n.appendChild(document.createTextNode(" \u2014 " + t.label));
+    var d = document.createElement("p"); d.textContent = v.note;
+    box.appendChild(s); box.appendChild(n); box.appendChild(d);
+    out.appendChild(box);
+  }
+  sel.addEventListener("change", update);
+  input.addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>
