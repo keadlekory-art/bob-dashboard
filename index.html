@@ -1,343 +1,350 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bob's Weather</title>
 <meta name="robots" content="noindex">
-<title>Bob's Kidney and Potassium Dashboard</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  :root { --ink:#111; --muted:#333; --line:#555; --bg:#fff; --soft:#f1f4f8; --link:#0b3d91;
-          --ok-bg:#e3f4e6; --ok:#145c23; --warn-bg:#fff4d6; --warn:#6b4a00; --bad-bg:#fbe3e3; --bad:#8a1212; --info-bg:#e6eefb; --info:#0b3d91; }
-  * { box-sizing: border-box; }
-  html { font-size: 21px; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height:1.55; }
-  main { max-width: 52rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
-  h1 { font-size: 2rem; line-height:1.2; margin: 0 0 .4rem; }
-  .subtitle { font-size: 1.2rem; color: var(--muted); margin: 0 0 .4rem; }
-  .meta { color: var(--muted); margin: 0 0 1rem; }
-  h2 { font-size: 1.5rem; line-height:1.25; margin: 0 0 .5rem; border-bottom: 3px solid var(--ink); padding-bottom:.25rem; }
-  h3 { font-size: 1.2rem; margin: 0 0 .3rem; }
-  section { margin: 2.2rem 0; }
-  .caption { color: var(--muted); margin-top:0; }
-  nav ul { list-style:none; padding:.8rem 1rem; margin:0; background:var(--soft); border-radius:.5rem; }
-  nav li { margin:.25rem 0; }
-  a { color: var(--link); text-decoration: underline; }
-  a:focus, button:focus, input:focus, select:focus { outline: 4px solid #f0a500; outline-offset: 2px; }
-  .callout { border-left: 8px solid; border-radius:.4rem; padding:.8rem 1rem; margin:1rem 0; }
-  .callout p { margin:.3rem 0; }
-  .info { background:var(--info-bg); border-color:var(--info); }
-  .warnbox { background:var(--warn-bg); border-color:var(--warn); }
-  table { width:100%; border-collapse: collapse; margin: 1rem 0; }
-  th, td { border: 2px solid var(--line); padding:.55rem .6rem; text-align:left; vertical-align: top; }
-  th { background: var(--soft); }
-  .warntext { font-weight: 700; }
-  ul.big li { margin: .45rem 0; }
-  .foods { display:block; }
-  .food { border: 2px solid var(--line); border-radius:.5rem; padding:.6rem .9rem; margin: .8rem 0; }
-  .food.low h3 { color: var(--ok); }
-  .food.mod h3 { color: var(--warn); }
-  .food.high h3 { color: var(--bad); }
-  .form-row { margin: 1rem 0; }
-  label { display:block; font-weight:700; margin-bottom:.3rem; }
-  select, input[type=number] { font-size: 1.1rem; padding:.6rem; width:100%; max-width: 28rem; border: 3px solid var(--ink); border-radius:.4rem; background:#fff; color:var(--ink); min-height: 3rem; }
-  #result { margin-top: 1rem; }
-  .verdict { border: 3px solid; border-radius:.5rem; padding:.9rem 1rem; }
-  .verdict .status { display:inline-block; font-weight:800; font-size:1.2rem; padding:.15rem .7rem; border-radius: .4rem; border: 2px solid currentColor; margin-bottom:.4rem; }
-  .verdict .num { font-size: 1.6rem; font-weight: 800; }
-  .success { background:var(--ok-bg); border-color:var(--ok); color:var(--ok); }
-  .warning { background:var(--warn-bg); border-color:var(--warn); color:var(--warn); }
-  .danger { background:var(--bad-bg); border-color:var(--bad); color:var(--bad); }
-  .verdict p { color: var(--ink); margin:.3rem 0 0; }
-  .links { list-style:none; padding:0; }
-  .links li { border: 2px solid var(--line); border-radius:.5rem; padding:.7rem .9rem; margin:.7rem 0; }
-  .links .site { display:block; color: var(--muted); }
-  footer { margin-top: 3rem; border-top: 2px solid var(--line); padding-top: 1rem; color: var(--muted); }
-  @media (max-width: 640px) {
-    html { font-size: 20px; }
-    /* Stack table rows as cards on phones */
-    table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; width:100%; }
-    table.stack thead { display:none; }
-    table.stack tr { border: 2px solid var(--line); border-radius:.4rem; margin: 0 0 .9rem; }
-    table.stack td { border: none; border-bottom: 1px solid #bbb; }
-    table.stack td:last-child { border-bottom:none; }
-    table.stack td::before { content: attr(data-label); display:block; font-weight:800; font-size:.9rem; color: var(--muted); }
-    table.stack td:first-child { background: var(--soft); font-weight: 700; }
-  }
+:root{color-scheme:light;--bg:#ffffff;--surface:#f1f4f8;--surface2:#e3e8ef;--border:#b9c2ce;--text:#111111;--muted:#3a3f47;--accent:#0b3d91;--warm:#d9822b;--cool:#0a6fb0;--alert:#b3261e;--radius:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:20px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Bob's Kidney and Potassium Dashboard</h1>
-    <p class="subtitle">A simple place to understand and track kidney and potassium lab results.</p>
-    <p class="meta">For Bob · Focus: kidneys and potassium</p>
-  </header>
+<style>
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2000;backdrop-filter:blur(8px)}
+.hd{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{color:var(--text);text-decoration:none;font-weight:700;font-size:21px;margin-right:auto}
 
-  <nav aria-label="Sections on this page">
-    <ul>
-      <li><a href="#stand">Where things stand</a></li>
-      <li><a href="#check">Check a lab result</a></li>
-      <li><a href="#ranges">Lab tests and usual ranges</a></li>
-      <li><a href="#foods">Potassium food guide</a></li>
-      <li><a href="#eating">Eating well with diabetes</a></li>
-      <li><a href="#lifestyle">Daily habits</a></li>
-      <li><a href="#habits">Kidney-friendly habits</a></li>
-      <li><a href="#questions">Questions to ask your doctor</a></li>
-      <li><a href="#sources">Trusted websites</a></li>
-    </ul>
-  </nav>
+#locForm{display:flex;gap:6px;position:relative;flex:1 1 320px;max-width:460px}
+#locInput{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:0 12px;min-height:44px;font-size:20px}
+.btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;min-height:44px;padding:0 14px;font-size:18px;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{border-width:2px}
+#results{position:absolute;top:50px;left:0;right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;list-style:none;margin:0;padding:4px;display:none;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#results.on{display:block}
+#results button{width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:8px;min-height:44px}
+#results button:hover,#results button:focus{background:var(--surface2)}
+#results small{color:var(--muted)}
+</style>
+<header>
+  <div class="hd">
+    <a class="brand" href="/">Bob's Weather</a>
+    <a class="btn" href="/kidney/" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--accent);font-weight:600">Kidney &amp; potassium guide</a>
+    <form id="locForm" role="search" autocomplete="off">
+      <label for="locInput" class="visually-hidden">Search for a city</label>
+      <input id="locInput" type="search" placeholder="Search a city or ZIP…">
+      <button class="btn" type="button" id="geoBtn" title="Use my location">My location</button>
+      <ul id="results" role="listbox" aria-label="Matching places"></ul>
+    </form>
+    <div role="group" aria-label="Units"><button class="btn" id="uF" aria-pressed="true">°F</button> <button class="btn" id="uC" aria-pressed="false">°C</button></div>
+  </div>
+</header>
 
-  <section id="stand">
-    <h2>Where things stand</h2>
-    <div class="callout info">
-      <p><strong>No lab results yet.</strong></p>
-      <p>This page explains the usual ranges and gives general advice. It does not have any of your lab values, dates or medicines yet, so nothing here is a personal reading. You can check a result from your lab report below. To keep results on this page, ask Kory to add new results with their dates and they can be added here.</p>
-    </div>
-    <p>Once there are dated results, this page can show each test with a color status (in range, watch, or high) and a chart of how it changes over time.</p>
-  </section>
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px}
+#alerts{display:grid;gap:8px;margin-bottom:16px}
+.alert{background:#fbe3e3;border:2px solid var(--alert);border-radius:12px;padding:10px 14px}
+.alert summary{cursor:pointer;font-weight:700;color:#8a1212}
+.alert p{margin:8px 0 0;font-size:18px;white-space:pre-line;color:var(--muted)}
+.top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.now .place{font-weight:600;font-size:22px}
+.now .upd{color:var(--muted);font-size:17px}
+.big{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.big svg{width:104px;height:104px;flex:none}
+#temp{font-size:clamp(72px,12vw,104px);font-weight:400;line-height:1}
+#cond{font-size:23px;font-weight:500}
+#hilo{color:var(--muted);font-size:19px;margin-bottom:16px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--surface2);border-radius:10px;padding:10px 12px}
+.fact b{display:block;font-size:21px;font-weight:600}
+.fact span{color:var(--muted);font-size:17px}
+</style>
+<main id="main">
+  <div id="alerts" aria-live="polite"></div>
+  <div class="top">
+    <section class="card now" aria-labelledby="placeName">
+      <div class="place" id="placeName">Loading…</div>
+      <div class="upd" id="updated">&nbsp;</div>
+      <div class="big"><span id="nowIcon"></span><div id="temp">--°</div></div>
+      <div id="cond">&nbsp;</div>
+      <div id="hilo">&nbsp;</div>
+      <div class="facts" id="facts"></div>
+    </section>
 
-  <section id="check">
-    <h2>Check a lab result</h2>
-    <p class="caption">Type a number from a lab report to see how it compares with the usual range. This check is not saved when you leave the page.</p>
-    <div class="form-row">
-      <label for="test">Which test?</label>
-      <select id="test"></select>
-    </div>
-    <div class="form-row">
-      <label for="value" id="value-label">Result</label>
-      <input id="value" type="number" inputmode="decimal" step="any" min="0" placeholder="Type the number from the report">
-    </div>
-    <p id="usual"></p>
-    <div id="result" aria-live="polite"></div>
-  </section>
-
-  <section id="ranges">
-    <h2>Lab tests to track, and their usual ranges</h2>
-    <p class="caption">Usual ranges are general guides. Every lab prints its own range on the report, and your doctor may set different targets for you.</p>
-    <table class="stack">
-      <thead><tr><th>Test</th><th>What it tells you</th><th>Usual range</th></tr></thead>
-      <tbody id="ranges-body"></tbody>
-    </table>
-  </section>
-
-  <section id="foods">
-    <h2>Potassium-aware food guide</h2>
-    <p class="caption">General food groups. How much potassium is right for you depends on your kidney function and medicines, so follow your doctor's or dietitian's advice.</p>
-    <div class="foods">
-      <div class="food low">
-        <h3>Lower in potassium</h3>
-        <ul class="big">
-          <li>Apples, berries, grapes, pineapple</li>
-          <li>Cabbage, green beans, cauliflower</li>
-          <li>White rice, white bread, plain pasta</li>
-          <li>Carrots, cucumber, bell peppers</li>
-          <li>Egg whites</li>
-        </ul>
+<style>
+.mapcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+#map{height:clamp(380px,55vh,600px);min-height:380px;background:#e9edf2;flex:1 1 auto}
+.mapbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--border)}
+#play{width:44px;padding:0;font-size:20px}
+#frame{flex:1 1 140px;accent-color:var(--accent);min-height:44px}
+#ftime{font-variant-numeric:tabular-nums;font-size:18px;min-width:96px;color:var(--muted)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg .btn{min-height:48px;padding:0 14px;font-size:17px}
+.legend{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted);padding:0 12px 10px}
+.legend i{flex:1;max-width:260px;height:12px;border-radius:4px;background:linear-gradient(90deg,#04e9e7,#019ff4,#0300f4,#02fd02,#01c501,#008e00,#fdf802,#e5bc00,#fd9500,#fd0000,#d40000,#bc0000,#f800fd,#9854c6)}
+.leaflet-container{font:12px/1.4 inherit}
+.leaflet-control-attribution{background:rgba(255,255,255,.85)!important;color:var(--muted)!important}
+.leaflet-control-attribution a{color:var(--accent)!important}
+.leaflet-bar a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+</style>
+    <section class="card mapcard" aria-label="Doppler radar and satellite map">
+      <div id="map"></div>
+      <div class="mapbar">
+        <button class="btn" id="play" aria-label="Pause radar loop">❚❚</button>
+        <input type="range" id="frame" min="0" max="10" value="10" aria-label="Radar frame time">
+        <span id="ftime">Now</span>
+        <div class="seg" role="group" aria-label="Map layers">
+          <button class="btn" id="lRadar" aria-pressed="true">Radar</button>
+          <button class="btn" id="lIR" aria-pressed="false">Satellite IR</button>
+          <button class="btn" id="lVis" aria-pressed="false">Satellite visible</button>
+        </div>
       </div>
-      <div class="food mod">
-        <h3>Moderate in potassium</h3>
-        <ul class="big">
-          <li>Peaches, pears, plums, watermelon</li>
-          <li>Broccoli, corn, peas, zucchini</li>
-          <li>Chicken, turkey, fish (small portions)</li>
-          <li>Whole-grain bread (check the label)</li>
-        </ul>
-      </div>
-      <div class="food high">
-        <h3>Higher in potassium</h3>
-        <ul class="big">
-          <li>Bananas, oranges, cantaloupe, dried fruit</li>
-          <li>Potatoes, sweet potatoes, tomatoes and tomato sauce</li>
-          <li>Spinach and other leafy greens, avocado</li>
-          <li>Beans, lentils, nuts and seeds</li>
-          <li>Milk and yogurt</li>
-          <li>Salt substitutes (often made with potassium)</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <div class="legend"><span>Light</span><i></i><span>Heavy / hail</span></div>
+    </section>
+  </div>
 
-  <section id="eating">
-    <h2>Eating well with diabetes (ADA 2026–2027 guidance)</h2>
-    <p class="caption">From the American Diabetes Association Standards of Care, as summarized in Kory's notes. These are general guidelines, not a plan made just for you.</p>
-    <ul class="big">
-      <li>Choose mostly fresh, minimally processed foods. Cut back on ultra-processed foods, refined grains, and added sugars, especially sugary drinks.</li>
-      <li>Build meals around non-starchy vegetables, such as broccoli, peppers and cauliflower, and high-fiber foods.</li>
-      <li>At 80, make sure you get enough nutrients and protein, so you do not become undernourished or lose muscle.</li>
-      <li>Meals should fit your food preferences and budget.</li>
-    </ul>
-    <table class="stack">
-      <thead><tr><th>Eating pattern</th><th>Main foods</th><th>Benefits and cautions</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Eating pattern">Mediterranean-style</td><td data-label="Main foods">Olive oil, non-starchy vegetables, beans, nuts, whole grains, fish; little red meat or sweets</td><td data-label="Benefits and cautions">Improves A1C, lowers triglycerides, and lowers the risk of heart attack and stroke</td></tr>
-        <tr><td data-label="Eating pattern">Low-carb or very low-carb</td><td data-label="Main foods">Non-starchy vegetables, protein, healthy fats; less starch and sugar</td><td data-label="Benefits and cautions" class="warntext">Lowers A1C, triglycerides and blood pressure. Generally not recommended for people with kidney disease</td></tr>
-        <tr><td data-label="Eating pattern">DASH (for blood pressure)</td><td data-label="Main foods">Vegetables, fruits, whole grains, low-fat dairy, poultry, fish, nuts; less salt and saturated fat</td><td data-label="Benefits and cautions">Helps with weight and lowers high blood pressure and blood sugar</td></tr>
-        <tr><td data-label="Eating pattern">Plant-based (vegetarian or vegan)</td><td data-label="Main foods">Beans, whole grains, vegetables, fruits, nuts, seeds; no meat</td><td data-label="Benefits and cautions">Helps with weight, lowers LDL cholesterol, and improves A1C</td></tr>
-      </tbody>
-    </table>
-    <div class="callout warnbox">
-      <p><strong>Potassium matters here.</strong></p>
-      <p>Several of these patterns rely on beans, nuts, dairy, fruits and leafy greens, which are higher in potassium (see the food guide above). The ADA notes that targets for potassium, protein, sodium and carbohydrates depend on your medicines and whether you have kidney or heart problems. A registered dietitian can fit a plan to your kidneys and potassium.</p>
-    </div>
-  </section>
-
-  <section id="lifestyle">
-    <h2>Daily habits from the ADA guidelines</h2>
-    <table class="stack">
-      <thead><tr><th>Habit</th><th>ADA recommendation</th></tr></thead>
-      <tbody>
-        <tr><td data-label="Habit">Movement</td><td data-label="ADA recommendation">At least 150 minutes a week of moderate activity, spread over 3 or more days, with no more than 2 days off in a row</td></tr>
-        <tr><td data-label="Habit">Strength</td><td data-label="ADA recommendation">Strength (resistance) exercises 2 to 3 times a week to keep muscle</td></tr>
-        <tr><td data-label="Habit">Sitting</td><td data-label="ADA recommendation">Get up and move briefly about every 30 minutes</td></tr>
-        <tr><td data-label="Habit">Sleep</td><td data-label="ADA recommendation">7 to 9 hours of regular sleep each night</td></tr>
-        <tr><td data-label="Habit">Weight</td><td data-label="ADA recommendation">If weight loss is a goal, an early goal of 5% to 7% of body weight; skip over-the-counter weight-loss supplements</td></tr>
-        <tr><td data-label="Habit">Mood</td><td data-label="ADA recommendation">Regular check-ins for worry about diabetes, anxiety and low mood; help early is encouraged</td></tr>
-        <tr><td data-label="Habit">Glucose monitor (CGM)</td><td data-label="ADA recommendation">A wearable sensor can show how meals, portions and walks after meals affect blood sugar</td></tr>
-      </tbody>
-    </table>
-    <p>The 2026–2027 guidelines put more focus on protecting the heart, kidneys and liver than older advice did, and they favor flexible eating plans over strict rules.</p>
-  </section>
-
-  <section id="habits">
-    <h2>Kidney-friendly habits with diabetes</h2>
-    <ul class="big">
-      <li>Keep blood sugar in the range your doctor sets; high blood sugar over time can harm the kidneys.</li>
-      <li>Keep blood pressure controlled; high blood pressure is a main cause of kidney damage.</li>
-      <li>Ask your doctor to check kidney function (eGFR) and urine albumin (ACR) regularly, usually at least once a year for people with diabetes.</li>
-      <li>Ask before taking ibuprofen, naproxen or other NSAID pain relievers, which can strain the kidneys.</li>
-      <li>Tell your doctor and pharmacist about every medicine and supplement, because some can raise potassium.</li>
-      <li>Drink water as your doctor advises, and limit added salt.</li>
-      <li>Ask whether a kidney-friendly eating plan or a diabetes educator would help.</li>
-    </ul>
-  </section>
-
-  <section id="questions">
-    <h2>Questions to ask your doctor</h2>
-    <ul class="big">
-      <li>What are my latest eGFR, creatinine, urine albumin and potassium numbers, and what is my trend?</li>
-      <li>What potassium range is right for me?</li>
-      <li>Do I need to limit any high-potassium foods?</li>
-      <li>Could any of my medicines affect my potassium or kidneys?</li>
-      <li>What A1C and blood pressure targets are right for me at my age?</li>
-      <li>When should I have my next kidney and potassium tests?</li>
-    </ul>
-  </section>
-
-  <section id="sources">
-    <h2>Trusted diabetes websites</h2>
-    <ul class="links">
-      <li><a href="https://diabetes.org/">American Diabetes Association: everyday wellness, eating tips and research</a><span class="site">diabetes.org</span></li>
-      <li><a href="https://www.niddk.nih.gov/">NIDDK: ad-free, science-backed diabetes basics</a><span class="site">niddk.nih.gov</span></li>
-      <li><a href="https://www.cdc.gov/diabetes/">CDC Diabetes: prevention and daily living</a><span class="site">cdc.gov</span></li>
-      <li><a href="https://medlineplus.gov/diabetes.html">MedlinePlus: plain-language diabetes information from the NIH</a><span class="site">medlineplus.gov</span></li>
-      <li><a href="https://diabetesjournals.org/">ADA Professional Journals: peer-reviewed research</a><span class="site">diabetesjournals.org</span></li>
-      <li><a href="https://pubmed.ncbi.nlm.nih.gov/">PubMed: search for scientific studies</a><span class="site">pubmed.ncbi.nlm.nih.gov</span></li>
-    </ul>
-    <p>For kidney and potassium information, NIDDK also runs kidney pages at <a href="https://www.niddk.nih.gov/health-information/kidney-disease">niddk.nih.gov/health-information/kidney-disease</a>.</p>
-  </section>
-
-  <footer>
-    <p>This page is for information only and is not medical advice. Always check results, food choices and medicines with your doctor. Made on Dec 16, 2026.</p>
-  </footer>
+<style>
+h2{font-size:21px;margin:0 0 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:860px){.row2{grid-template-columns:minmax(0,1fr)}}
+#hourly{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.hr{flex:none;width:86px;text-align:center;background:var(--surface2);border-radius:10px;padding:10px 4px;scroll-snap-align:start}
+.hr .t{font-size:16px;color:var(--muted)}
+.hr svg{width:40px;height:40px;margin:4px auto;display:block}
+.hr .v{font-weight:600}
+.hr .p{font-size:16px;color:var(--cool);min-height:18px}
+.day{display:grid;grid-template-columns:96px 40px 56px minmax(0,1fr) 56px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.day:last-child{border:0}
+.day svg{width:38px;height:38px}
+.day .lo{color:var(--muted);text-align:right}
+.day .p{font-size:16px;color:var(--cool)}
+.track{position:relative;height:10px;border-radius:3px;background:var(--surface2)}
+.track i{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--cool),var(--warm))}
+.dn{font-weight:500}
+.dn small{display:block;font-size:16px;color:var(--cool);font-weight:400}
+footer{max-width:1240px;margin:0 auto;padding:8px 20px 32px;color:var(--muted);font-size:17px}
+#err{color:var(--alert)}
+</style>
+  <div class="row2">
+    <section class="card" aria-labelledby="hh"><h2 id="hh">Next 24 hours</h2><div id="hourly"></div></section>
+    <section class="card" aria-labelledby="dh"><h2 id="dh">7-day forecast</h2><div id="daily"></div></section>
+  </div>
+  <p id="err" role="alert"></p>
 </main>
+<footer>Forecast: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, with the National Weather Service as backup. Radar (NEXRAD) and GOES satellite: <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>. Alerts: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>. Radar and satellite cover the United States. Updates every 10 minutes.</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// Same tests, ranges and thresholds as the original dashboard's judge function.
-var TESTS = [
-  { key: "potassium", label: "Potassium (blood)", unit: "mEq/L", meaning: "A mineral that helps nerves, muscles and the heart work. Kidneys keep it in balance.", range: "About 3.5 to 5.0 (some labs use 5.1 or 5.2)" },
-  { key: "egfr", label: "eGFR (kidney filtering rate)", unit: "mL/min/1.73 m\u00B2", meaning: "An estimate of how well the kidneys filter blood. Higher is better.", range: "90 or more is normal; 60 to 89 is mildly lower; under 60 for 3 months or more can mean kidney disease" },
-  { key: "creatinine", label: "Creatinine (blood)", unit: "mg/dL", meaning: "A waste product the kidneys clear. It is used to work out eGFR.", range: "About 0.7 to 1.3 for men; each lab prints its own range" },
-  { key: "acr", label: "Urine albumin (ACR)", unit: "mg/g", meaning: "Checks for a protein called albumin leaking into the urine, an early sign of kidney damage.", range: "Under 30 is normal; 30 to 300 is moderately raised; over 300 is severely raised" },
-  { key: "a1c", label: "A1C (blood sugar average)", unit: "%", meaning: "Average blood sugar over about 3 months.", range: "Under 5.7 is normal; 5.7 to 6.4 is prediabetes; 6.5 or more is diabetes. Many older adults with diabetes aim for under 7.5 to 8, as their doctor decides" },
-  { key: "glucose", label: "Fasting blood sugar", unit: "mg/dL", meaning: "Blood sugar after not eating for at least 8 hours.", range: "70 to 99 is normal; 100 to 125 is prediabetes; 126 or more is diabetes" }
-];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-function judge(key, v) {
-  switch (key) {
-    case "potassium":
-      if (v < 3.5) return { label: "Low", tone: "warning", note: "Below the usual range of 3.5 to 5.0." };
-      if (v <= 5.0) return { label: "In range", tone: "success", note: "Inside the usual range of 3.5 to 5.0." };
-      if (v < 6.0) return { label: "High", tone: "warning", note: "Above the usual range of 3.5 to 5.0. Tell your doctor." };
-      return { label: "Very high", tone: "danger", note: "Well above the usual range. Contact your doctor promptly." };
-    case "egfr":
-      if (v >= 90) return { label: "Normal", tone: "success", note: "90 or more is normal kidney filtering." };
-      if (v >= 60) return { label: "Mildly lower", tone: "warning", note: "60 to 89 is mildly lower than normal." };
-      if (v >= 45) return { label: "Mild to moderate loss", tone: "warning", note: "45 to 59 is a mild to moderate drop in kidney filtering." };
-      if (v >= 30) return { label: "Moderate to severe loss", tone: "danger", note: "30 to 44 is a moderate to severe drop in kidney filtering." };
-      if (v >= 15) return { label: "Severe loss", tone: "danger", note: "15 to 29 is a severe drop in kidney filtering." };
-      return { label: "Kidney failure range", tone: "danger", note: "Under 15 is the kidney failure range." };
-    case "creatinine":
-      if (v < 0.7) return { label: "Low", tone: "warning", note: "Below the usual range for men, about 0.7 to 1.3." };
-      if (v <= 1.3) return { label: "In range", tone: "success", note: "Inside the usual range for men, about 0.7 to 1.3." };
-      return { label: "High", tone: "warning", note: "Above the usual range for men, about 0.7 to 1.3. Higher creatinine can mean the kidneys are clearing less." };
-    case "acr":
-      if (v < 30) return { label: "Normal", tone: "success", note: "Under 30 mg/g is normal." };
-      if (v <= 300) return { label: "Moderately raised", tone: "warning", note: "30 to 300 mg/g is moderately raised albumin in the urine." };
-      return { label: "Severely raised", tone: "danger", note: "Over 300 mg/g is severely raised albumin in the urine." };
-    case "a1c":
-      if (v < 5.7) return { label: "Normal", tone: "success", note: "Under 5.7% is the normal range." };
-      if (v < 6.5) return { label: "Prediabetes range", tone: "warning", note: "5.7% to 6.4% is the prediabetes range." };
-      if (v < 8) return { label: "Diabetes range", tone: "warning", note: "6.5% or more is the diabetes range. For older adults the target is set by the doctor, often under 7.5% to 8%." };
-      return { label: "Above typical older-adult target", tone: "danger", note: "8% or higher is above the target often used for older adults. Ask your doctor." };
-    case "glucose":
-      if (v < 70) return { label: "Low", tone: "danger", note: "Under 70 mg/dL is low blood sugar." };
-      if (v <= 99) return { label: "Normal", tone: "success", note: "70 to 99 mg/dL is normal fasting blood sugar." };
-      if (v <= 125) return { label: "Prediabetes range", tone: "warning", note: "100 to 125 mg/dL is the prediabetes range for fasting blood sugar." };
-      return { label: "Diabetes range", tone: "warning", note: "126 mg/dL or more is the diabetes range for fasting blood sugar." };
-  }
-  return null;
+let loc=store.get('bob-weather-loc',{name:'Grants Pass, Oregon',lat:42.4390,lon:-123.3284});
+let unit=store.get('bob-weather-unit','F');
+
+/* ---------- icons ---------- */
+const sun='<circle cx="32" cy="32" r="11" fill="#f2a900"/><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${32+17*Math.cos(r)}" y1="${32+17*Math.sin(r)}" x2="${32+23*Math.cos(r)}" y2="${32+23*Math.sin(r)}"/>`}).join('')+'</g>';
+const moon='<path d="M40 12a20 20 0 1 0 12 30A16 16 0 0 1 40 12z" fill="#7d8fd6"/>';
+const cloud=(c='#9aa5b4',dy=0)=>`<path transform="translate(0 ${dy})" d="M20 48h26a11 11 0 0 0 0-22 15 15 0 0 0-28 4 9 9 0 0 0 2 18z" fill="${c}"/>`;
+const drops='<g stroke="#1f7fd1" stroke-width="3" stroke-linecap="round"><line x1="24" y1="54" x2="21" y2="61"/><line x1="33" y1="54" x2="30" y2="61"/><line x1="42" y1="54" x2="39" y2="61"/></g>';
+const flakes='<g fill="#5a9bd5"><circle cx="23" cy="57" r="2.6"/><circle cx="32" cy="60" r="2.6"/><circle cx="41" cy="57" r="2.6"/></g>';
+const bolt='<path d="M34 46l-8 11h7l-4 9 11-13h-7l4-7z" fill="#f2a900"/>';
+const fog='<g stroke="#6d7887" stroke-width="3.5" stroke-linecap="round"><line x1="12" y1="50" x2="52" y2="50"/><line x1="16" y1="57" x2="48" y2="57"/></g>';
+function icon(code,day){
+  const sm=day?sun:moon,s=(x)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${x}</svg>`;
+  if(code===0)return s(sm);
+  if(code<=2)return s(`<g transform="translate(-8 -8) scale(.85)">${sm}</g>`+cloud('#9aa5b4',6));
+  if(code===3)return s(cloud('#6d7887',-6)+cloud('#9aa5b4',2));
+  if(code<=48)return s(cloud('#7f8a9a',-8)+fog);
+  if(code<=67||(code>=80&&code<=82))return s(cloud('#7f8a9a',-6)+drops);
+  if(code<=77||code===85||code===86)return s(cloud('#9aa5b4',-6)+flakes);
+  return s(cloud('#5d6776',-6)+bolt);
+}
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorms',96:'Thunderstorms with hail',99:'Severe thunderstorms with hail'};
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+
+/* ---------- forecast ---------- */
+const hourLabel=s=>{const h=+s.slice(11,13);return h===0?'12 AM':h<12?h+' AM':h===12?'12 PM':(h-12)+' PM'};
+const timeLabel=s=>{const h=+s.slice(11,13),m=s.slice(14,16);return (h%12||12)+':'+m+(h<12?' AM':' PM')};
+const dayName=(s,i)=>i===0?'Today':new Date(s+'T12:00').toLocaleDateString([],{weekday:'short'});
+
+async function loadWeather(){
+  $('err').textContent='';
+  const F=unit==='F';
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`+
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m'+
+    '&hourly=temperature_2m,precipitation_probability,weather_code,is_day'+
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max'+
+    `&temperature_unit=${F?'fahrenheit':'celsius'}&wind_speed_unit=${F?'mph':'kmh'}&precipitation_unit=${F?'inch':'mm'}&timezone=auto&forecast_days=7`;
+  try{
+    const r=await fetch(u);const d=await r.json();
+    if(!r.ok||d.error)throw new Error(d.reason||r.status);
+    render(d);return;
+  }catch(e){}
+  try{render(await fromNWS())}
+  catch(e){$('err').textContent='Couldn’t load the forecast right now. It will try again in a few minutes.'}
 }
 
-(function () {
-  var sel = document.getElementById("test");
-  var input = document.getElementById("value");
-  var vlabel = document.getElementById("value-label");
-  var usual = document.getElementById("usual");
-  var out = document.getElementById("result");
-  var body = document.getElementById("ranges-body");
+/* Backup source: National Weather Service (US only), shaped like Open-Meteo's reply */
+function textCode(t){t=(t||'').toLowerCase();
+  if(/thunder|t-storm/.test(t))return 95;if(/snow|flurr|sleet/.test(t))return 73;if(/freezing/.test(t))return 66;
+  if(/shower/.test(t))return 80;if(/drizzle/.test(t))return 53;if(/rain/.test(t))return /heavy/.test(t)?65:/light|slight|chance/.test(t)?61:63;
+  if(/fog|haze|smoke/.test(t))return 45;if(/overcast|^cloudy|mostly cloudy/.test(t))return 3;if(/partly|mostly sunny|mostly clear/.test(t))return 2;return 0}
+async function fromNWS(){
+  const F=unit==='F',cv=v=>v==null?null:F?v:(v-32)*5/9,H={headers:{Accept:'application/geo+json'}};
+  const pt=await (await fetch(`https://api.weather.gov/points/${loc.lat.toFixed(4)},${loc.lon.toFixed(4)}`,H)).json();
+  const [hr,dy]=await Promise.all([fetch(pt.properties.forecastHourly,H).then(r=>r.json()),fetch(pt.properties.forecast,H).then(r=>r.json())]);
+  const hp=hr.properties.periods,dp=dy.properties.periods,mph=w=>+((w||'').match(/\d+/g)||[0]).pop();
+  const dirs={N:0,NNE:22,NE:45,ENE:67,E:90,ESE:112,SE:135,SSE:157,S:180,SSW:202,SW:225,WSW:247,W:270,WNW:292,NW:315,NNW:337};
+  const c=hp[0],days={};
+  dp.forEach(p=>{const k=p.startTime.slice(0,10),d=days[k]||(days[k]={hi:null,lo:null,code:null,pop:0});
+    if(p.isDaytime){d.hi=p.temperature;d.code=textCode(p.shortForecast)}else{d.lo=p.temperature;if(d.code==null)d.code=textCode(p.shortForecast)}
+    d.pop=Math.max(d.pop,p.probabilityOfPrecipitation?.value||0)});
+  const keys=Object.keys(days).slice(0,7);
+  keys.forEach((k,i)=>{const d=days[k];if(d.lo==null)d.lo=days[keys[i+1]]?.lo??d.hi;if(d.hi==null)d.hi=hp.slice(0,12).reduce((m,p)=>Math.max(m,p.temperature),d.lo)});
+  const ws=w=>F?mph(w):mph(w)*1.609;
+  return {current:{time:c.startTime.slice(0,16),temperature_2m:cv(c.temperature),apparent_temperature:null,relative_humidity_2m:c.relativeHumidity?.value??null,is_day:c.isDaytime?1:0,weather_code:textCode(c.shortForecast),pressure_msl:null,wind_speed_10m:ws(c.windSpeed),wind_direction_10m:dirs[c.windDirection]??0,wind_gusts_10m:null},
+    hourly:{time:hp.map(p=>p.startTime.slice(0,16)),temperature_2m:hp.map(p=>cv(p.temperature)),precipitation_probability:hp.map(p=>p.probabilityOfPrecipitation?.value||0),weather_code:hp.map(p=>textCode(p.shortForecast)),is_day:hp.map(p=>p.isDaytime?1:0)},
+    daily:{time:keys,weather_code:keys.map(k=>days[k].code),temperature_2m_max:keys.map(k=>cv(days[k].hi)),temperature_2m_min:keys.map(k=>cv(days[k].lo)),precipitation_probability_max:keys.map(k=>days[k].pop),sunrise:null,sunset:null,uv_index_max:null},
+    source:'National Weather Service'};
+}
 
-  TESTS.forEach(function (t) {
-    var o = document.createElement("option");
-    o.value = t.key; o.textContent = t.label;
-    sel.appendChild(o);
-    var tr = document.createElement("tr");
-    [[t.label + " (" + t.unit + ")", "Test"], [t.meaning, "What it tells you"], [t.range, "Usual range"]].forEach(function (c) {
-      var td = document.createElement("td");
-      td.textContent = c[0]; td.setAttribute("data-label", c[1]);
-      tr.appendChild(td);
-    });
-    body.appendChild(tr);
-  });
-  sel.value = "potassium";
+function render(d){
+  const c=d.current,dl=d.daily,h=d.hourly,F=unit==='F',ws=F?'mph':'km/h';
+  $('placeName').textContent=loc.name;
+  $('updated').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  $('nowIcon').innerHTML=icon(c.weather_code,c.is_day);
+  $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  $('cond').textContent=WX[c.weather_code]||'—';
+  $('hilo').textContent=`High ${Math.round(dl.temperature_2m_max[0])}° · Low ${Math.round(dl.temperature_2m_min[0])}°`+(c.apparent_temperature!=null?` · Feels like ${Math.round(c.apparent_temperature)}°`:'');
+  if(d.source)$('updated').textContent+=' · from the '+d.source;
+  const facts=[
+    ['Wind',`${Math.round(c.wind_speed_10m)} ${ws} ${compass(c.wind_direction_10m)}`],
+    ['Gusts',c.wind_gusts_10m!=null&&`${Math.round(c.wind_gusts_10m)} ${ws}`],
+    ['Humidity',c.relative_humidity_2m!=null&&Math.round(c.relative_humidity_2m)+'%'],
+    ['Chance of rain',(dl.precipitation_probability_max[0]??0)+'% today'],
+    ['Pressure',c.pressure_msl!=null&&(F?(c.pressure_msl*0.02953).toFixed(2)+' inHg':Math.round(c.pressure_msl)+' hPa')],
+    ['UV index',dl.uv_index_max&&Math.round(dl.uv_index_max[0]??0)],
+    ['Sunrise',dl.sunrise&&timeLabel(dl.sunrise[0])],
+    ['Sunset',dl.sunset&&timeLabel(dl.sunset[0])]
+  ].filter(f=>f[1]!==false&&f[1]!=null&&f[1]!=='');
+  $('facts').innerHTML=facts.map(([k,v])=>`<div class="fact"><b>${esc(v)}</b><span>${k}</span></div>`).join('');
 
-  function current() {
-    for (var i = 0; i < TESTS.length; i++) if (TESTS[i].key === sel.value) return TESTS[i];
-    return TESTS[0];
-  }
-  function update() {
-    var t = current();
-    vlabel.textContent = "Result (" + t.unit + ")";
-    usual.textContent = "Usual range for " + t.label + ": " + t.range + ".";
-    out.innerHTML = "";
-    var raw = input.value;
-    var num = parseFloat(raw);
-    if (raw.trim() === "" || isNaN(num) || num < 0) return;
-    var v = judge(t.key, num);
-    if (!v) return;
-    var box = document.createElement("div");
-    box.className = "verdict " + v.tone;
-    var s = document.createElement("span"); s.className = "status"; s.textContent = v.label;
-    var n = document.createElement("p");
-    var b = document.createElement("span"); b.className = "num"; b.textContent = String(num) + " " + t.unit;
-    n.appendChild(b); n.appendChild(document.createTextNode(" \u2014 " + t.label));
-    var d = document.createElement("p"); d.textContent = v.note;
-    box.appendChild(s); box.appendChild(n); box.appendChild(d);
-    out.appendChild(box);
-  }
-  sel.addEventListener("change", update);
-  input.addEventListener("input", update);
-  update();
-})();
+  let i0=h.time.findIndex(t=>t>=c.time.slice(0,13)+':00');if(i0<0)i0=0;
+  $('hourly').innerHTML=h.time.slice(i0,i0+24).map((t,k)=>{const i=i0+k,p=h.precipitation_probability[i];
+    return `<div class="hr"><div class="t">${k===0?'Now':hourLabel(t)}</div>${icon(h.weather_code[i],h.is_day[i])}<div class="v">${Math.round(h.temperature_2m[i])}°</div><div class="p">${p>=10?p+'%':''}</div></div>`}).join('');
+
+  const lo=Math.min(...dl.temperature_2m_min),hi=Math.max(...dl.temperature_2m_max),sp=Math.max(1,hi-lo);
+  $('daily').innerHTML=dl.time.map((t,i)=>{const a=dl.temperature_2m_min[i],b=dl.temperature_2m_max[i],p=dl.precipitation_probability_max[i];
+    return `<div class="day"><div class="dn">${dayName(t,i)}${p>=20?`<small>${p}% rain</small>`:''}</div>${icon(dl.weather_code[i],1)}<div class="lo">${Math.round(a)}°</div><div class="track" title="${esc(WX[dl.weather_code[i]]||'')}"><i style="left:${(a-lo)/sp*100}%;right:${(hi-b)/sp*100}%"></i></div><div>${Math.round(b)}°</div></div>`}).join('');
+}
+
+async function loadAlerts(){
+  const box=$('alerts');
+  try{
+    const r=await fetch(`https://api.weather.gov/alerts/active?point=${loc.lat.toFixed(4)},${loc.lon.toFixed(4)}`,{headers:{Accept:'application/geo+json'}});
+    if(!r.ok)throw 0;const d=await r.json();
+    box.innerHTML=(d.features||[]).slice(0,4).map(f=>{const p=f.properties;
+      return `<details class="alert"><summary>${esc(p.event)}${p.ends||p.expires?' — until '+esc(new Date(p.ends||p.expires).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})):''}</summary><p>${esc(p.headline||'')}\n\n${esc(p.description||'')}</p></details>`}).join('');
+  }catch(e){box.innerHTML=''}
+}
+
+/* ---------- map ---------- */
+const map=L.map('map',{zoomControl:true,attributionControl:true}).setView([loc.lat,loc.lon],7);
+map.createPane('labels');map.getPane('labels').style.zIndex=450;map.getPane('labels').style.pointerEvents='none';
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(ESRI+'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:12,attribution:'Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'}).addTo(map);
+L.tileLayer(ESRI+'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:12,pane:'labels'}).addTo(map);
+let marker=L.circleMarker([loc.lat,loc.lon],{radius:7,color:'#fff',weight:2,fillColor:'#0b3d91',fillOpacity:1,pane:'labels'}).addTo(map);
+
+const IEM='https://mesonet{s}.agron.iastate.edu/cache/tile.py/1.0.0/';
+const OFFS=[50,45,40,35,30,25,20,15,10,5,0];
+let frames=[],cur=OFFS.length-1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null,radarOn=true,sat=null,satMode=null,stamp=0;
+
+function buildRadar(){
+  frames.forEach(l=>map.removeLayer(l));
+  stamp=Date.now();
+  frames=OFFS.map((o,i)=>L.tileLayer(IEM+'nexrad-n0q-900913'+(o?`-m${String(o).padStart(2,'0')}m`:'')+'/{z}/{x}/{y}.png?_='+Math.floor(stamp/300000),
+    {subdomains:'123',opacity:0,maxZoom:12,zIndex:300+i,attribution:'NEXRAD &amp; GOES via <a href="https://mesonet.agron.iastate.edu/">IEM</a>'}));
+  if(radarOn)frames.forEach(l=>l.addTo(map));
+  show(cur);
+}
+function show(i){
+  cur=i;frames.forEach((l,k)=>l.setOpacity(radarOn&&k===i?.85:0));
+  $('frame').value=i;
+  const o=OFFS[i],t=new Date(Math.floor(stamp/300000)*300000-o*60000);
+  $('ftime').textContent=(o?'−'+o+' min':'Latest')+' · '+t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+}
+function step(){show((cur+1)%OFFS.length);timer=setTimeout(step,cur===OFFS.length-1?1600:450)}
+function setPlay(p){playing=p;clearTimeout(timer);$('play').textContent=p?'❚❚':'▶';$('play').setAttribute('aria-label',p?'Pause radar loop':'Play radar loop');if(p&&radarOn)timer=setTimeout(step,450)}
+$('play').addEventListener('click',()=>setPlay(!playing));
+$('frame').addEventListener('input',e=>{setPlay(false);show(+e.target.value)});
+
+function setSat(mode){
+  satMode=satMode===mode?null:mode;
+  if(sat){map.removeLayer(sat);sat=null}
+  $('lIR').setAttribute('aria-pressed',satMode==='ir');$('lVis').setAttribute('aria-pressed',satMode==='vis');
+  if(!satMode)return;
+  const bird=loc.lon<-105?'west':'east',ch=satMode==='ir'?'13':'02';
+  sat=L.tileLayer(IEM+`goes_${bird}_conus_ch${ch}/{z}/{x}/{y}.png?_=${Math.floor(Date.now()/300000)}`,{subdomains:'123',opacity:satMode==='ir'?.7:.8,maxZoom:12,zIndex:200}).addTo(map);
+}
+$('lIR').addEventListener('click',()=>setSat('ir'));
+$('lVis').addEventListener('click',()=>setSat('vis'));
+$('lRadar').addEventListener('click',()=>{radarOn=!radarOn;$('lRadar').setAttribute('aria-pressed',radarOn);
+  frames.forEach(l=>radarOn?l.addTo(map):map.removeLayer(l));show(cur);setPlay(radarOn&&playing)});
+
+/* ---------- location ---------- */
+function setLoc(l){
+  loc=l;store.set('bob-weather-loc',loc);
+  map.setView([loc.lat,loc.lon],7);marker.setLatLng([loc.lat,loc.lon]);
+  if(satMode){const m=satMode;satMode=null;setSat(m)}
+  loadWeather();loadAlerts();
+}
+let qt;
+$('locInput').addEventListener('input',e=>{clearTimeout(qt);const q=e.target.value.trim();if(q.length<2){$('results').classList.remove('on');return}qt=setTimeout(()=>search(q),300)});
+$('locForm').addEventListener('submit',e=>{e.preventDefault();const b=$('results').querySelector('button');if(b)b.click()});
+async function search(q){
+  try{
+    const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q));
+    const d=await r.json(),list=d.results||[];
+    $('results').innerHTML=list.length?list.map((p,i)=>`<li><button type="button" data-i="${i}">${esc(p.name)} <small>${esc([p.admin1,p.country].filter(Boolean).join(', '))}</small></button></li>`).join(''):'<li><button type="button" disabled>No matches</button></li>';
+    $('results').classList.add('on');
+    $('results').querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{const p=list[+b.dataset.i];
+      setLoc({name:[p.name,p.admin1||p.country].filter(Boolean).join(', '),lat:p.latitude,lon:p.longitude});
+      $('results').classList.remove('on');$('locInput').value=''}));
+  }catch(e){}
+}
+document.addEventListener('click',e=>{if(!$('locForm').contains(e.target))$('results').classList.remove('on')});
+$('geoBtn').addEventListener('click',()=>{
+  if(!navigator.geolocation){$('err').textContent='Location isn’t available in this browser.';return}
+  $('geoBtn').textContent='Locating…';
+  navigator.geolocation.getCurrentPosition(p=>{$('geoBtn').textContent='My location';setLoc({name:'My location',lat:p.coords.latitude,lon:p.coords.longitude})},
+    ()=>{$('geoBtn').textContent='My location';$('err').textContent='Couldn’t get your location. Search for a city instead.'},{timeout:10000});
+});
+
+function setUnit(u){unit=u;store.set('bob-weather-unit',u);$('uF').setAttribute('aria-pressed',u==='F');$('uC').setAttribute('aria-pressed',u==='C');loadWeather()}
+$('uF').addEventListener('click',()=>setUnit('F'));$('uC').addEventListener('click',()=>setUnit('C'));
+$('uF').setAttribute('aria-pressed',unit==='F');$('uC').setAttribute('aria-pressed',unit==='C');
+
+/* ---------- start ---------- */
+buildRadar();setPlay(playing);loadWeather();loadAlerts();
+setInterval(()=>{loadWeather();loadAlerts();buildRadar();if(satMode){const m=satMode;satMode=null;setSat(m)}},10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-stamp>10*60*1000){loadWeather();loadAlerts();buildRadar()}});
+}
 </script>
 </body>
 </html>
